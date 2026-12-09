@@ -28,6 +28,7 @@ input{width:100%;box-sizing:border-box;font:inherit;padding:14px;border-radius:1
 .big{font-size:44px;text-align:center;font-weight:900}.tc{text-align:center}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--t);color:var(--bg);padding:10px 16px;border-radius:20px;font-weight:700;display:none}
 .sm{font-size:13px;color:var(--m)}
+#ach{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translate(-50%,-160%);background:#107c10;color:#fff;border-radius:40px;padding:10px 22px 10px 10px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px #0007;transition:transform .5s cubic-bezier(.2,1.4,.4,1);z-index:9;min-width:270px}#ach.on{transform:translate(-50%,0)}#ach i{font-size:28px;font-style:normal;background:#0b5a0b;border-radius:50%;width:46px;height:46px;display:flex;align-items:center;justify-content:center}#ach small{display:block;opacity:.85;font-size:12px}
 </style></head><body><div id="app"></div><div id="toast"></div>
 <script>
 const U=[
@@ -194,7 +195,7 @@ const sv=()=>{try{localStorage.setItem('eq',JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id),sh=a=>[...a].sort(()=>Math.random()-.5),rn=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const td=()=>new Date().toISOString().slice(0,10);
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2000)}
-function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function say(t){try{const s=speechSynthesis;if(s.speaking||s.pending)s.cancel();s.resume();const u=new SpeechSynthesisUtterance(t),V=s.getVoices(),v=V.find(x=>/^en[-_]US/i.test(x.lang))||V.find(x=>/^en/i.test(x.lang));u.lang='en-US';u.rate=.9;u.volume=1;if(v)u.voice=v;s.speak(u)}catch(e){}}
 const PH=['B1 inicial','B1+','B2','C1 básico'],ph=d=>d/25|0,bs=d=>d%5==4,LV=[[10,11,6,1],[0,7,8,2,3],[4,5,9],[12,13,14,15]],ui=d=>LV[d/25|0][d%25%LV[d/25|0].length],de=d=>U[ui(d)].e,lb=d=>PH[d/25|0]+' · '+(d%25==24?'Examen de nivel':d%5==4?'Jefe':U[ui(d)].n);
 const CH=[['🦉','Búho',0],['🦊','Zorro',0],['🐱','Gato',40],['🐼','Panda',80],['🤖','Robot',120],['🐲','Dragón',200],['🦄','Unicornio',300]];
 const AC=[['🚀','Primer paso','Completa 1 día',s=>s.done>=1],['🔥','Racha de 3','3 días seguidos',s=>s.streak>=3],['🔥','Racha de 7','7 días seguidos',s=>s.streak>=7],['🌋','Racha de 30','30 días seguidos',s=>s.streak>=30],['⭐','100 XP','Gana 100 XP',s=>s.xp>=100],['🌟','1000 XP','Gana 1000 XP',s=>s.xp>=1000],['💰','Ahorrador','Ten 100 monedas',s=>s.coins>=100],['🎯','Perfecto','Un día sin errores',s=>s.perf>=1],['⚡','Rayo','10 aciertos en Contrarreloj',s=>s.best>=10],['⚔️','Duelista','Gana un duelo',s=>s.wins>=1],['📝','Mente Cambridge','75% en el Mock',s=>s.mock>=1],['🏁','Nivel B1+','Completa el día 25',s=>s.done>=25],['🎓','Nivel B2','Completa el día 50',s=>s.done>=50],['👑','Nivel C1','Completa el día 75',s=>s.done>=75],['🏆','Maestro','Completa los 100 días',s=>s.done>=100],['🎒','Aprendiz','Responde 50 bien',s=>s.tot>=50],['📚','Estudiante','Responde 200 bien',s=>s.tot>=200],['🧠','Cerebrito','Responde 500 bien',s=>s.tot>=500],['🎓','Políglota','Responde 1000 bien',s=>s.tot>=1000],
@@ -208,7 +209,12 @@ const AC=[['🚀','Primer paso','Completa 1 día',s=>s.done>=1],['🔥','Racha d
 ['🗓️','Constante','Completa 10 días',s=>s.done>=10],['⛰️','Recta final','Completa 90 días',s=>s.done>=90],
 ['✨','300 XP','Gana 300 XP',s=>s.xp>=300],['💫','3000 XP','Gana 3000 XP',s=>s.xp>=3000],['🌌','5000 XP','Gana 5000 XP',s=>s.xp>=5000],
 ['🤑','Millonario','Ten 500 monedas',s=>s.coins>=500]];
-function chk(){let n=[];AC.forEach(a=>{if(!S.ach.includes(a[1])&&a[3](S)){S.ach.push(a[1]);S.coins+=20;n.push(a[0]+' '+a[1])}});if(n.length){sv();toast('🏆 '+n.join(', ')+' (+20 🪙)')}}
+let AQ=[],AB=0;
+function ding(){try{const c=new (window.AudioContext||window.webkitAudioContext)();setTimeout(()=>{try{c.close()}catch(e){}},900);[880,1175,1568].forEach((f,k)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+k*.12;o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.35)})}catch(e){}}
+function popA(){if(AB||!AQ.length)return;AB=1;let e=$('ach');if(!e){e=document.createElement('div');e.id='ach';document.body.appendChild(e)}
+const a=AQ.shift();e.innerHTML=`<i>${a[0]}</i><div><small>Logro desbloqueado · +20 🪙</small><b>${a[1]}</b></div>`;void e.offsetWidth;e.classList.add('on');ding();try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}
+setTimeout(()=>{e.classList.remove('on');setTimeout(()=>{AB=0;popA()},600)},3200)}
+function chkA(){let n=[];AC.forEach(a=>{if(!S.ach.includes(a[1])&&a[3](S)){S.ach.push(a[1]);S.coins+=20;AQ.push(a);n.push(1)}});if(n.length){sv();popA()}}
 const ms=()=>{const n=S.nm||'amigo';return S.streak>=3?`¡${S.streak} días de racha, ${n}! 🔥`:S.done?`Hoy toca el día ${Math.min(S.done+1,100)}, ${n}. ¡Vamos!`:`¡Hola${S.nm?', '+n:''}! Toca el día 1 para empezar.`};
 const mas=()=>`<div class=card style="display:flex;gap:12px;align-items:center"><div style="font-size:52px">${S.ch}</div><div style="flex:1"><b>${ms()}</b><div style="display:flex;gap:8px;margin-top:8px"><button class=o style="margin:0;text-align:center" onclick="logros()">🏆 Logros ${S.ach.length}/${AC.length}</button><button class=o style="margin:0;text-align:center" onclick="pers()">🎭 Personajes</button></div></div></div>`;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -223,8 +229,8 @@ d.forEach(e=>e.meanings.forEach(m=>{h+=`<div class=card><b style="color:var(--p)
 r.innerHTML=h;tr(w)}catch(e){r.innerHTML=`<div class=card>No encontré "${esc(w)}". Revisa la ortografía o prueba otra palabra. (Necesitas internet.)</div>`}}
 function logros(){$('app').innerHTML=`<div class=bar><span onclick="home()">← Back</span><b>🏆 Logros ${S.ach.length}/${AC.length}</b></div>`+AC.map(a=>{const u=S.ach.includes(a[1]);return `<div class=card style="display:flex;gap:12px;align-items:center;opacity:${u?1:.45}"><div style="font-size:34px">${u?a[0]:'🔒'}</div><div><b>${a[1]}</b><div class=sm>${a[2]}</div></div></div>`}).join('')}
 function pers(){$('app').innerHTML=`<div class=bar><span onclick="home()">←</span><b>🎭 Personajes</b><span>🪙 ${S.coins}</span></div><div class=card><div class=sm>Tu nombre</div><input id=nm value="${S.nm}" maxlength=14 placeholder="¿Cómo te llamas?" onchange="S.nm=this.value.replace(/[<>&\x22]/g,'');sv()"></div><div class=grid style="grid-template-columns:1fr 1fr 1fr">`+CH.map((c,k)=>{const o=S.own.includes(c[0]),a=S.ch==c[0];return `<button class=d onclick="pk(${k})" style="${a?'border-color:var(--g);border-width:3px':''}"><span style="font-size:36px">${c[0]}</span>${c[1]}<small>${a?'✓ Activo':o?'Elegir':'🪙'+c[2]}</small></button>`}).join('')+`</div>`}
-function pk(k){const c=CH[k];if(!S.own.includes(c[0])){if(S.coins<c[2])return toast('Necesitas 🪙'+c[2]);S.coins-=c[2];S.own.push(c[0])}S.ch=c[0];sv();chk();pers()}
-function home(){M='l';
+function pk(k){const c=CH[k];if(!S.own.includes(c[0])){if(S.coins<c[2])return toast('Necesitas 🪙'+c[2]);S.coins-=c[2];S.own.push(c[0])}S.ch=c[0];sv();chkA();pers()}
+function home(){M='l';chkA();
 const lv=Math.floor(S.xp/100)+1,can=S.spin!==td();
 let g='';for(let d=0;d<100;d++){const c=d<S.done?'f':d==S.done?'n':'l',b=bs(d)?' b':'';
 g+=`<button class="d ${c}${b}" onclick="go(${d})">${d<S.done?'✓':d+1}<small>${bs(d)?'👑 Jefe':de(d)}</small></button>`}
@@ -236,7 +242,7 @@ $('app').innerHTML=`<div class=st><span>🔥 ${S.streak}</span><span>⭐ Nv ${lv
 function buy(){if(S.hearts>=5)return toast('Vidas llenas');if(S.coins<15)return toast('Necesitas 🪙15');S.coins-=15;S.hearts++;sv();home()}
 function wheel(){if(S.spin===td())return toast('Ya giraste hoy');S.spin=td();
 const w=[5,10,10,15,25,50,100],r=[5,5,10,10,10,15,15,25,50,100][rn(0,9)];let n=0;
-$('wh').textContent='🎡 …';const iv=setInterval(()=>{$('wh').textContent='🎡 '+w[rn(0,6)]+' 🪙';if(++n>14){clearInterval(iv);S.coins+=r;S.spn++;sv();chk();$('wh').textContent='🎉 ¡+'+r+' 🪙!';setTimeout(home,1500)}},100)}
+$('wh').textContent='🎡 …';const iv=setInterval(()=>{$('wh').textContent='🎡 '+w[rn(0,6)]+' 🪙';if(++n>14){clearInterval(iv);S.coins+=r;S.spn++;sv();chkA();$('wh').textContent='🎉 ¡+'+r+' 🪙!';setTimeout(home,1500)}},100)}
 let Q,i,combo,ok,gain,day,fin,M='l',T,bot=0;
 function go(d){if(d>S.done)return toast('Completa el día anterior 🔒');if(S.hearts<1)return toast('Sin vidas: compra una con 🪙15');
 day=d;const L=d/25|0,k=d%25,pool=LV[L].flatMap(x=>U[x].q).concat(L>1?EX:[]),f=q=>q[0]!='t'||L||k>9;if(k==24)Q=sh(pool.filter(f)).slice(0,12);else if(k%5==4)Q=sh(pool.filter(f)).slice(0,8).concat(sh(pool.filter(q=>S.miss.includes(q[1]))).slice(0,3));else{Q=sh(U[ui(d)].q.filter(f)).slice(0,6);if(L)Q.push(sh(LV[L-1].flatMap(x=>U[x].q))[0])}i=0;combo=0;ok=0;gain=0;show()}
@@ -259,11 +265,11 @@ if(q[0]=='o'&&c)say(q[1]);if(M=='s')setTimeout(()=>{if(M=='s'){i++;show()}},700)
 function end(){if(M!='l')return endM();
 if(S.hearts<1){$('app').innerHTML=`<div class=card><div class=big>💔</div><h2 class=tc>Te quedaste sin vidas</h2><p class=tc>Gana monedas con la ruleta o repasa. Compra una vida con 🪙15.</p><button class=go onclick="home()">Volver</button></div>`;return}
 const t=td(),y=new Date(Date.now()-864e5).toISOString().slice(0,10);if(S.last!==t){S.streak=S.last===y?S.streak+1:1;S.last=t}
-if(day==S.done)S.done++;if(ok==Q.length)S.perf++;sv();chk();
+if(day==S.done)S.done++;if(ok==Q.length)S.perf++;sv();chkA();
 $('app').innerHTML=`<div class=card><div class=big>🎉</div><h2 class=tc>¡Día ${day+1} completado!</h2><p class=tc>${ok}/${Q.length} correctas · +${gain} XP · racha 🔥 ${S.streak}</p><div class=chest id=ch onclick="openC()">🎁</div><p class="tc sm">Toca el cofre sorpresa</p></div>`}
 function openC(){const c=$('ch');if(c.dataset.o)return;c.dataset.o=1;c.classList.add('shake');
 setTimeout(()=>{c.classList.remove('shake');const r=Math.random(),[n,v,e]=r<.55?['Común',rn(10,20),'📦']:r<.85?['Rara',rn(30,50),'💎']:r<.97?['Épica',rn(80,120),'👑']:['LEGENDARIA',300,'🌟'];
-S.coins+=v;S.chs++;if(n=='LEGENDARIA')S.leg++;sv();chk();c.textContent=e;c.parentNode.innerHTML+=`<div class=big>+${v} 🪙</div><p class=tc><b>${n}</b></p><button class=go onclick="home()">Seguir</button>`},1100)}
+S.coins+=v;S.chs++;if(n=='LEGENDARIA')S.leg++;sv();chkA();c.textContent=e;c.parentNode.innerHTML+=`<div class=big>+${v} 🪙</div><p class=tc><b>${n}</b></p><button class=go onclick="home()">Seguir</button>`},1100)}
 function mode(m){M=m;combo=0;ok=0;gain=0;bot=0;i=0;const A=U.flatMap(u=>u.q).concat(EX),MC=A.filter(q=>q[0]=='m');
 if(m=='r'){Q=sh(A.filter(q=>S.miss.includes(q[1]))).slice(0,8);if(!Q.length){M='l';return toast('Aún no tienes errores 🎉')}}
 if(m=='d')Q=sh(A.filter(q=>q[0]=='o')).slice(0,5);
@@ -274,6 +280,6 @@ function endM(){const m=M;M='l';let r,t,e='🎯';
 if(m=='s'){r=ok*3;t='⚡ '+ok+' aciertos en 60 s';if(ok>S.best){S.best=ok;t+=' · ¡nuevo récord!'}}
 else if(m=='x'){const w=ok>bot;r=w?60:15;if(w)S.wins++;e=w?'🏆':'🤖';t=(w?'¡Ganaste ':'Perdiste ')+ok+' a '+bot}
 else if(m=='e'){const p=Math.round(ok/Q.length*100);r=ok*4;if(p>=75)S.mock=1;e=p>=75?'🏅':p>=60?'📈':'💪';t=p+'% · '+(p>=75?'nivel B2 en este formato':p>=60?'rango de aprobado (orientativo)':'aún en B1+: repasa y repite')}else{r=ok*2;t=ok+'/'+Q.length+' correctas'}
-S.coins+=r;S.mini++;sv();chk();$('app').innerHTML=`<div class=card><div class=big>${e}</div><h2 class=tc>${t}</h2><p class=tc>+${r} 🪙 · +${gain} XP</p><button class=go onclick="home()">Volver</button></div>`}
+S.coins+=r;S.mini++;sv();chkA();$('app').innerHTML=`<div class=card><div class=big>${e}</div><h2 class=tc>${t}</h2><p class=tc>+${r} 🪙 · +${gain} XP</p><button class=go onclick="home()">Volver</button></div>`}
 home();
 </script></body></html>
