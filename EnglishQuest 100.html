@@ -1,0 +1,251 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>EnglishQuest 100</title>
+<meta name="claude:search" content="EnglishQuest 100 es una app gamificada tipo Duolingo para aprender inglés desde nivel B1 de B1 a C1 básico en 100 días, con práctica tipo Cambridge. Tiene lecciones diarias, vidas, XP, rachas, combos, cofres sorpresa y ruleta diaria con monedas virtuales.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f2ff;--c:#fff;--t:#1e1b3a;--m:#6b6890;--p:#6c4cf1;--g:#16a34a;--r:#dc2626;--y:#f59e0b;--l:#e4e0fa;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14122b;--c:#1f1c40;--t:#f1efff;--m:#a19dc9;--l:#332f5e;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#14122b;--c:#1f1c40;--t:#f1efff;--m:#a19dc9;--l:#332f5e;color-scheme:dark}
+html,body{margin:0}body{background:var(--bg);color:var(--t);font:16px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}
+#app{max-width:520px;margin:auto;padding:14px}
+.st{display:flex;gap:8px;justify-content:space-between;font-weight:700}.st span{background:var(--c);padding:8px 10px;border-radius:12px;flex:1;text-align:center;font-size:14px}
+h1{margin:14px 0 2px;font-size:26px}p.s{color:var(--m);margin:0 0 12px}
+.card{background:var(--c);border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 2px 0 var(--l)}
+button{font:inherit;cursor:pointer;border:0}
+.go{background:var(--p);color:#fff;font-weight:800;padding:14px;border-radius:14px;width:100%;margin-top:12px;box-shadow:0 4px 0 #4a2fc4}
+.go:active{transform:translateY(3px);box-shadow:none}
+.o{display:block;width:100%;text-align:left;background:var(--bg);color:var(--t);padding:14px;border-radius:14px;margin:8px 0;border:2px solid var(--l);font-weight:600}
+.o.ok{border-color:var(--g);background:#16a34a33}.o.no{border-color:var(--r);background:#dc262633}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.d{aspect-ratio:1;border-radius:14px;background:var(--c);color:var(--t);font-weight:800;border:2px solid var(--l);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px}
+.d small{font-size:11px;font-weight:400}.d.n{border-color:var(--p);animation:pu 1.2s infinite}.d.f{background:var(--g);color:#fff;border-color:var(--g)}.d.l{opacity:.4}.d.b{border-color:var(--y)}
+@keyframes pu{50%{transform:scale(1.07)}}
+.bar{display:flex;align-items:center;gap:10px;font-weight:700}.pb{flex:1;height:12px;background:var(--l);border-radius:9px;overflow:hidden}.pb i{display:block;height:100%;background:var(--g);transition:.3s}
+.fb{margin-top:12px;padding:12px;border-radius:14px}.fb.good{background:#16a34a33}.fb.bad{background:#dc262633}.fb p{margin:4px 0}
+input{width:100%;box-sizing:border-box;font:inherit;padding:14px;border-radius:14px;border:2px solid var(--l);background:var(--bg);color:var(--t);margin-top:8px}
+.ch{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:8px 0}.ch button{background:var(--bg);color:var(--t);border:2px solid var(--l);padding:10px 12px;border-radius:12px;font-weight:600}
+#ans{border-bottom:2px solid var(--l);margin-bottom:8px}
+.chest{font-size:90px;text-align:center;cursor:pointer}.shake{animation:sk .3s infinite}@keyframes sk{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.big{font-size:44px;text-align:center;font-weight:900}.tc{text-align:center}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--t);color:var(--bg);padding:10px 16px;border-radius:20px;font-weight:700;display:none}
+.sm{font-size:13px;color:var(--m)}
+</style></head><body><div id="app"></div><div id="toast"></div>
+<script>
+const U=[
+{n:"Used to & Would",e:"⏪",q:[
+["m","When I was a kid, I ___ play outside every day.",["use to","used to","was use to"],1,"used to + verbo = hábito pasado."],
+["m","Which sentence is WRONG?",["I would be shy as a child","I used to be shy as a child","I would visit my gran every Sunday"],0,"'would' no va con estados (be, have, know)."],
+["t","She ___ (use) to live in Madrid, but now she lives in Lima.","used","Pasado: used to."],
+["t","We ___ go fishing every summer. (habit, with would)","would","would + verbo = acción repetida."],
+["o","I didn't use to like coffee","En negativo con didn't: use to."],
+["m","Negative of 'He used to smoke':",["He didn't used to smoke","He didn't use to smoke","He not used to smoke"],1,"didn't + use to."],
+["m","I'm ___ living alone now. It's not hard.",["used to","use to","used for"],0,"be used to + -ing = estar acostumbrado."]]},
+{n:"Obligation & Permission",e:"🚦",q:[
+["m","You ___ wear a seatbelt. It's the law.",["must","might","needn't"],0,"must = obligación."],
+["m","You ___ bring food. We have plenty.",["mustn't","don't have to","can't"],1,"don't have to = no es necesario."],
+["m","Smoking is banned here. You ___ smoke.",["needn't","mustn't","don't have to"],1,"mustn't = prohibido."],
+["t","Yesterday I ___ (have) to work late.","had","Pasado de have to: had to."],
+["o","Are we allowed to park here","be allowed to = tener permiso."],
+["m","I ___ to finish the report by Friday.",["am supposed","supposed","must supposed"],0,"be supposed to = se espera que."],
+["t","You ___ worry. Everything is fine. (needn't)","needn't|need not","needn't = no hace falta."]]},
+{n:"Attitude Adjectives",e:"😤",q:[
+["m","The film was so ___ that I fell asleep.",["bored","boring","bore"],1,"-ing describe la cosa; -ed el sentimiento."],
+["m","I was really ___ by the news.",["shocked","shocking","shock"],0,"Yo siento: -ed."],
+["t","She's ___ (annoy) because he's late again.","annoyed","Sentimiento: -ed."],
+["m","Which means 'very pleased and excited'?",["thrilled","reluctant","indifferent"],0,""],
+["m","He's ___ to help. He doesn't want to.",["keen","reluctant","grateful"],1,"reluctant = poco dispuesto."],
+["o","The ending was really disappointing",""],
+["m","She felt ___ after weeks of work with no results.",["frustrated","frustrating","frustrate"],0,""]]},
+{n:"The Natural World",e:"🌋",q:[
+["m","A large area of land covered with trees:",["desert","forest","glacier"],1,""],
+["m","Animals in danger of disappearing are ___.",["extinct","endangered","wild"],1,"extinct = ya desaparecidos."],
+["t","Global ___ is raising temperatures. (w_______)","warming","Global warming."],
+["m","A very long period without rain:",["flood","drought","storm"],1,""],
+["m","We should ___ energy by turning off lights.",["save","waste","lose"],0,""],
+["o","We must protect the rainforest",""],
+["t","A huge, slow river of ice is a ___.","glacier",""]]},
+{n:"Future Probability",e:"🔮",q:[
+["m","It's ___ to rain tomorrow. Look at those clouds!",["bound","able","going"],0,"bound to = seguro que."],
+["m","Which is the LEAST certain?",["She'll definitely win","She might win","She is bound to win"],1,"might = posibilidad baja."],
+["t","There's a good ___ that we'll be late. (c_____)","chance","a good chance = buena probabilidad."],
+["m","'She's likely to be late' means:",["probably","impossible","for sure"],0,""],
+["o","We might not finish on time",""],
+["m","I ___ get the job, but I'm not sure.",["may","bound to","certainly"],0,""],
+["m","It's very ___ that he'll refuse. He hates change.",["likely","unlikely","unsure"],0,""]]},
+{n:"Future Perfect vs Continuous",e:"⏳",q:[
+["m","By 2030, I ___ my degree.",["will have finished","will be finishing","will finish"],0,"Future perfect: terminada antes de un momento futuro."],
+["m","This time tomorrow, I ___ on a beach.",["will have lain","will be lying","will lie"],1,"Future continuous: en progreso en ese momento."],
+["t","By next June, she ___ (live) here for ten years.","will have lived",""],
+["o","By Friday I will have finished",""],
+["m","At 8pm tonight, we ___ dinner.",["will have eaten","will be eating","ate"],1,""],
+["t","Don't call at 9. I ___ (sleep).","will be sleeping",""],
+["m","Future perfect expresa…",["acción terminada antes de un momento futuro","acción en progreso en el futuro","un hábito"],0,""]]},
+{n:"Present Perfect vs Past",e:"🕰️",q:[
+["m","I ___ to London three times.",["have been","went","was"],0,"Experiencia sin fecha: present perfect."],
+["m","She ___ in 2019.",["has moved","moved","have moved"],1,"Fecha concreta: past simple."],
+["t","They ___ (not finish) yet.","haven't finished","yet → present perfect."],
+["m","___ you ever eaten sushi?",["Did","Have","Do"],1,""],
+["o","I lost my keys yesterday",""],
+["m","We've lived here ___ 2015.",["for","since","ago"],1,"since + punto; for + duración."],
+["t","How long have you ___ (know) her?","known",""]]},
+{n:"Conditionals",e:"🔀",q:[
+["m","If it rains, we ___ at home.",["stay","would stay","will stay"],2,"1st: if + presente, will."],
+["m","If I ___ rich, I'd travel the world.",["am","were","will be"],1,"2nd: if + pasado, would."],
+["t","If she studied more, she ___ (pass).","would pass",""],
+["o","If I had time I would help you",""],
+["m","'Unless' means…",["if not","if","when"],0,""],
+["m","If you heat ice, it ___.",["melts","would melt","melted"],0,"0 conditional: verdades generales."],
+["t","I'll call you if I ___ (finish) early.","finish","Después de if: presente."]]},
+{n:"Phrasal Verbs",e:"🧩",q:[
+["m","'Give up' means:",["stop trying","start","visit"],0,""],
+["m","I'm looking ___ my keys.",["for","at","after"],0,""],
+["t","Please turn ___ the music. It's too loud.","down",""],
+["m","'Run out of' means:",["have no more","find","escape"],0,""],
+["o","We need to figure it out",""],
+["m","She takes ___ her mother. They look the same.",["after","over","off"],0,"take after = parecerse a."],
+["m","Let's ___ the meeting until Monday.",["put off","put on","put up"],0,"put off = posponer."]]},
+{n:"Passive & Reported Speech",e:"📣",q:[
+["m","The bridge ___ in 1990.",["built","was built","is built"],1,"Pasiva: be + participio."],
+["t","English ___ (speak) all over the world.","is spoken",""],
+["m","He said: 'I am tired.' → He said he ___ tired.",["is","was","has been"],1,"Reported speech: retrocede un tiempo."],
+["o","The cake was eaten by the kids",""],
+["m","She asked me where I ___.",["live","lived","am living"],1,""],
+["t","My phone ___ (steal) yesterday.","was stolen",""],
+["m","'They are repairing the road' → The road ___ repaired.",["is being","is","being"],0,""]]}];
+U[0].q.push(["m","When we were kids, we ___ build tree houses every summer.",["would","did","were"],0,""],["t","He ___ (use) to have long hair.","used",""]);
+U[1].q.push(["m","You ___ pay to enter. It's free.",["don't have to","mustn't","must"],0,""],["t","Students ___ to use phones in the exam. (not / allow)","aren't allowed|are not allowed",""]);
+U[2].q.push(["m","I'm ___ in history. I love it.",["interested","interesting","interest"],0,""],["t","The news was really ___ (surprise).","surprising",""]);
+U[3].q.push(["m","Plastic in the ocean is a form of ___.",["pollution","erosion","migration"],0,""],["t","Animals that eat only plants are ___ (h________).","herbivores",""]);
+U[4].q.push(["m","He's the best player, so he's ___ to win.",["likely","unlikely","hardly"],0,""],["t","I studied hard, so I'm ___ to pass. (b____)","bound",""]);
+U.push(
+{n:"Tenses Basics",e:"🌱",q:[
+["m","She ___ coffee every morning.",["drink","drinks","is drinking"],1,"Rutina: present simple, -s con he/she/it."],
+["m","Look! It ___ right now.",["rains","is raining","rained"],1,"Ahora mismo: present continuous."],
+["t","Yesterday we ___ (go) to the cinema.","went","go → went."],
+["m","___ you like pizza?",["Do","Does","Are"],0,""],
+["o","She doesn't work on Sundays",""],
+["t","He ___ (not / have) a car.","doesn't have|does not have",""],
+["m","I ___ TV when you called.",["watched","was watching","watch"],1,"Past continuous: acción en progreso."]]},
+{n:"Comparatives & Quantifiers",e:"⚖️",q:[
+["m","This phone is ___ than that one.",["more cheap","cheaper","cheapest"],1,""],
+["m","She is the ___ student in the class.",["tallest","most tall","taller"],0,""],
+["t","There aren't ___ people here. (many/much)","many","people es contable."],
+["m","I don't have ___ money.",["many","much","a few"],1,"much con incontables."],
+["m","He speaks English ___ than me.",["more fluently","more fluent","fluently"],0,""],
+["o","It is as cold as ice",""],
+["t","This film is ___ than the last one. (bad)","worse","bad → worse."]]},
+{n:"Inversion",e:"🔄",q:[
+["m","Never ___ such a beautiful view.",["I have seen","have I seen","I saw"],1,"Never al inicio → inversión."],
+["m","Not only ___ late, but he forgot the keys.",["he was","was he","did he"],1,""],
+["m","Hardly ___ arrived when it started to rain.",["had we","we had","did we"],0,""],
+["t","No sooner ___ than the phone rang. (we / leave)","had we left","No sooner + had + sujeto + participio."],
+["m","Under no circumstances ___ the door.",["you should open","should you open","you open"],1,""],
+["o","Rarely do we eat out",""],
+["m","Only after the exam ___ relax.",["I could","could I","I can"],1,""]]},
+{n:"Mixed Conditionals & Wishes",e:"🌀",q:[
+["m","If I had studied, I ___ a better job now.",["would have","would have had","will have"],0,"Mixto: if + past perfect → would + infinitivo."],
+["m","I wish I ___ more free time (but I don't).",["have","had","would have"],1,""],
+["m","If only I ___ told her!",["had","have","would have"],0,""],
+["t","I wish he ___ making that noise. (stop)","would stop","wish + would = queja."],
+["m","Had I known, I ___ come.",["would have","will","would"],0,"Had I known = If I had known."],
+["o","I would rather you stayed here",""],
+["m","It's high time we ___ going.",["start","started","will start"],1,""]]},
+{n:"Linkers & Collocations",e:"🔗",q:[
+["m","___ the rain, we went out.",["Despite","Although","However"],0,"Despite + sustantivo."],
+["m","Please ___ attention.",["pay","give","make"],0,""],
+["m","___ it was late, we kept working.",["Despite","Even though","However"],1,"Even though + oración."],
+["m","Living abroad is fun. On the ___ hand, it's expensive.",["other","another","contrary"],0,""],
+["t","___ to popular belief, bats aren't blind. (C______)","contrary",""],
+["m","I'd like to ___ a complaint.",["do","make","put"],1,""],
+["o","As a result prices went up",""]]},
+{n:"Cleft & Emphasis",e:"📌",q:[
+["m","It was Maria ___ broke the window.",["who","whose","what"],0,""],
+["m","What I need ___ a holiday.",["are","is","has"],1,""],
+["t","It was in 2010 ___ we first met.","that","It was ... that = énfasis."],
+["m","All I want ___ some peace.",["are","is","do"],1,""],
+["o","What surprised me was his reaction",""],
+["m","He did ___ the keys, but forgot the wallet.",["bring","brought","brings"],0,"did + base = énfasis."],
+["m","The reason ___ I called is to apologise.",["why","what","how"],0,""]]});
+const EX=[
+["t","KEY WORD (3-5 words): I started learning English five years ago. BEEN → I ___ English for five years.","have been learning","Present perfect continuous + for."],
+["t","KEY WORD: 'Don't forget to call me,' she said to me. REMINDED → She ___ call her.","reminded me to","remind somebody to + verbo."],
+["t","KEY WORD: It's not necessary to book a table. NEED → You ___ a table.","don't need to book|needn't book|need not book",""],
+["t","KEY WORD: I'm sorry I didn't go to the party. WISH → I ___ to the party.","wish i had gone","wish + past perfect = arrepentimiento."],
+["t","KEY WORD: She is too young to drive. OLD → She isn't ___ to drive.","old enough",""],
+["t","KEY WORD: People say he is very rich. SAID → He ___ very rich.","is said to be","Pasiva impersonal."],
+["t","KEY WORD: Unless you hurry, you'll miss the bus. IF → You'll miss the bus ___ hurry.","if you don't","unless = if ... not."],
+["t","KEY WORD: They are building a new bridge. BEING → A new bridge ___ built.","is being",""],
+["t","WORD FORMATION: Her ___ to help was amazing. (WILLING)","willingness",""],
+["t","WORD FORMATION: This puzzle is ___ difficult. (EXTREME)","extremely","Adverbio."],
+["t","WORD FORMATION: The ___ of the film surprised everyone. (END)","ending",""],
+["t","WORD FORMATION: She answered the question ___. (HONEST)","honestly",""],
+["t","WORD FORMATION: There is a lack of ___ in the team. (COMMUNICATE)","communication",""],
+["t","WORD FORMATION: It was ___ to find a parking space. (POSSIBLE)","impossible","Prefijo im- antes de p."],
+["t","WORD FORMATION: The ___ weather ruined our trip. (PREDICT)","unpredictable",""],
+["t","WORD FORMATION: His ___ helped us win. (CREATE)","creativity",""],
+["t","OPEN CLOZE (1 word): I've lived here ___ ten years.","for",""],
+["t","OPEN CLOZE: She is interested ___ photography.","in",""],
+["t","OPEN CLOZE: If I ___ you, I'd apologise.","were",""],
+["t","OPEN CLOZE: He was tired, ___ he kept working.","but|yet",""],
+["t","OPEN CLOZE: We missed the train, ___ we took a taxi.","so",""],
+["t","OPEN CLOZE: I look forward ___ seeing you.","to","look forward to + -ing."]];
+let S={};try{S=JSON.parse(localStorage.getItem('eq'))||{}}catch(e){}
+S=Object.assign({done:0,xp:0,coins:20,streak:0,last:'',hearts:5,spin:'',miss:[],best:0},S);
+const sv=()=>{try{localStorage.setItem('eq',JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id),sh=a=>[...a].sort(()=>Math.random()-.5),rn=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const td=()=>new Date().toISOString().slice(0,10);
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2000)}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+const PH=['B1 inicial','B1+','B2','C1 básico'],ph=d=>d/25|0,bs=d=>d%5==4,LV=[[10,11,6,1],[0,7,8,2,3],[4,5,9],[12,13,14,15]],ui=d=>LV[d/25|0][d%25%LV[d/25|0].length],de=d=>U[ui(d)].e,lb=d=>PH[d/25|0]+' · '+(d%25==24?'Examen de nivel':d%5==4?'Jefe':U[ui(d)].n);
+function home(){M='l';
+const lv=Math.floor(S.xp/100)+1,can=S.spin!==td();
+let g='';for(let d=0;d<100;d++){const c=d<S.done?'f':d==S.done?'n':'l',b=bs(d)?' b':'';
+g+=`<button class="d ${c}${b}" onclick="go(${d})">${d<S.done?'✓':d+1}<small>${bs(d)?'👑 Jefe':de(d)}</small></button>`}
+$('app').innerHTML=`<div class=st><span>🔥 ${S.streak}</span><span>⭐ Nv ${lv}</span><span>🪙 ${S.coins}</span><span onclick="buy()">❤️ ${S.hearts}</span></div>
+<h1>EnglishQuest 100 <small style="font-size:13px;font-weight:600;color:var(--m)">By Víctor Mendoza</small></h1><p class=s>De B1 a C1 básico en 100 días · ${S.done}/100 · ${PH[ph(Math.min(S.done,99))]} · ${S.xp} XP</p>
+<button class=go style="background:var(--y);box-shadow:0 4px 0 #b45309" onclick="wheel()" id=wh>${can?'🎡 Ruleta diaria: ¡gira gratis!':'🎡 Ruleta usada · vuelve mañana'}</button>
+<div class=card><b>🎮 Minijuegos</b><div class=grid style="grid-template-columns:1fr 1fr;margin-top:8px"><button class=o onclick="mode('r')">🧠 Repaso (${S.miss.length})</button><button class=o onclick="mode('d')">🎧 Dictado</button><button class=o onclick="mode('s')">⚡ Contrarreloj${S.best?' · '+S.best:''}</button><button class=o onclick="mode('x')">⚔️ Duelo vs 🤖</button><button class=o style="grid-column:1/3" onclick="mode('e')">📝 Mock Cambridge B2 · Use of English (12)</button></div></div><div class=card><div class=grid>${g}</div></div>
+<p class=sm>1-25 B1 inicial · 26-50 B1+ · 51-75 B2 · 76-100 C1 básico. 👑 = jefe; el día 25 de cada nivel es examen de nivel. Toca ❤️ para comprar una vida (🪙15). Todo es virtual: no hay dinero real.</p>`}
+function buy(){if(S.hearts>=5)return toast('Vidas llenas');if(S.coins<15)return toast('Necesitas 🪙15');S.coins-=15;S.hearts++;sv();home()}
+function wheel(){if(S.spin===td())return toast('Ya giraste hoy');S.spin=td();
+const w=[5,10,10,15,25,50,100],r=[5,5,10,10,10,15,15,25,50,100][rn(0,9)];let n=0;
+$('wh').textContent='🎡 …';const iv=setInterval(()=>{$('wh').textContent='🎡 '+w[rn(0,6)]+' 🪙';if(++n>14){clearInterval(iv);S.coins+=r;sv();$('wh').textContent='🎉 ¡+'+r+' 🪙!';setTimeout(home,1500)}},100)}
+let Q,i,combo,ok,gain,day,fin,M='l',T,bot=0;
+function go(d){if(d>S.done)return toast('Completa el día anterior 🔒');if(S.hearts<1)return toast('Sin vidas: compra una con 🪙15');
+day=d;const L=d/25|0,k=d%25,pool=LV[L].flatMap(x=>U[x].q).concat(L>1?EX:[]),f=q=>q[0]!='t'||L||k>9;if(k==24)Q=sh(pool.filter(f)).slice(0,12);else if(k%5==4)Q=sh(pool.filter(f)).slice(0,8).concat(sh(pool.filter(q=>S.miss.includes(q[1]))).slice(0,3));else{Q=sh(U[ui(d)].q.filter(f)).slice(0,6);if(L)Q.push(sh(LV[L-1].flatMap(x=>U[x].q))[0])}i=0;combo=0;ok=0;gain=0;show()}
+function show(){if(i>=Q.length||(M=='l'&&S.hearts<1)||(M=='s'&&Date.now()>T))return end();const q=Q[i];fin=0;
+let h=`<div class=bar><span onclick="home()">✕</span><div class=pb><i style="width:${i/Q.length*100}%"></i></div><span>${M=='s'?'⏱ '+Math.max(0,Math.ceil((T-Date.now())/1000)):M=='x'?'🤖 '+bot+' · 🧑 '+ok:'❤️ '+S.hearts}</span></div><div class=card><div class=sm>${M=='l'?lb(day):{r:'🧠 Repaso inteligente',d:'🎧 Dictado',s:'⚡ Contrarreloj',x:'⚔️ Duelo',e:'📝 Mock Cambridge B2'}[M]}${combo>1?' · 🔥 x'+combo:''}</div>`;
+if(q[0]=='m')h+=`<h2>${q[1]}</h2>`+sh(q[2].map((o,k)=>[o,k])).map(([o,k])=>`<button class=o data-k=${k} onclick="pick(this,${k==q[3]})">${o}</button>`).join('');
+if(q[0]=='t')h+=`<h2>${q[1]}</h2><input id=in autocomplete=off autocapitalize=off onkeydown="if(event.key=='Enter')chk()"><button class=go onclick="chk()">Comprobar</button>`;
+if(q[0]=='o')h+=`<h2>Ordena la frase</h2><button class=o style="width:auto" onclick="say('${q[1].replace(/'/g,"\\'")}')">🔊 Escuchar</button><div class=ch id=ans></div><div class=ch id=bank>${sh(q[1].split(' ').map((w,k)=>[w,k])).map(([w,k])=>`<button onclick="mv(this)">${w}</button>`).join('')}</div><button class=go onclick="chk()">Comprobar</button>`;
+$('app').innerHTML=h+`<div id=fb></div></div>`;if(M=='d'&&q[0]=='o')say(q[1])}
+function mv(b){const p=b.parentNode.id=='bank'?$('ans'):$('bank');p.appendChild(b)}
+function pick(b,c){if(fin)return;b.classList.add(c?'ok':'no');if(!c){const k=Q[i][3];document.querySelector(`[data-k="${k}"]`).classList.add('ok')}resolve(c)}
+function chk(){if(fin)return;const q=Q[i];let c;
+if(q[0]=='t')c=q[2].split('|').includes($('in').value.trim().toLowerCase().replace(/’/g,"'"));
+else{c=[...$('ans').children].map(x=>x.textContent).join(' ').toLowerCase()==q[1].toLowerCase()}resolve(c)}
+function resolve(c){fin=1;const q=Q[i];let a=q[0]=='m'?q[2][q[3]]:q[0]=='t'?q[2].split('|')[0]:q[1],tip={m:q[4],t:q[3],o:q[2]}[q[0]]||'';
+if(c){combo++;ok++;const x=combo>=3?20:10;gain+=x;S.xp+=x;S.coins++;S.miss=S.miss.filter(z=>z!=q[1])}else{combo=0;if(M=='l')S.hearts--;S.miss=[...new Set([...S.miss,q[1]])]}if(M=='x'&&Math.random()<.7)bot++;sv();
+$('fb').className='fb '+(c?'good':'bad');
+$('fb').innerHTML=`<b>${c?(combo>=3?'🔥 ¡Combo x2! +20 XP':'✅ ¡Correcto! +10 XP'):'❌ Respuesta: '+a}</b><p>${tip}</p>${M=='s'?'':'<button class=go onclick="i++;show()">Continuar</button>'}`;
+if(q[0]=='o'&&c)say(q[1]);if(M=='s')setTimeout(()=>{if(M=='s'){i++;show()}},700)}
+function end(){if(M!='l')return endM();
+if(S.hearts<1){$('app').innerHTML=`<div class=card><div class=big>💔</div><h2 class=tc>Te quedaste sin vidas</h2><p class=tc>Gana monedas con la ruleta o repasa. Compra una vida con 🪙15.</p><button class=go onclick="home()">Volver</button></div>`;return}
+const t=td(),y=new Date(Date.now()-864e5).toISOString().slice(0,10);if(S.last!==t){S.streak=S.last===y?S.streak+1:1;S.last=t}
+if(day==S.done)S.done++;sv();
+$('app').innerHTML=`<div class=card><div class=big>🎉</div><h2 class=tc>¡Día ${day+1} completado!</h2><p class=tc>${ok}/${Q.length} correctas · +${gain} XP · racha 🔥 ${S.streak}</p><div class=chest id=ch onclick="openC()">🎁</div><p class="tc sm">Toca el cofre sorpresa</p></div>`}
+function openC(){const c=$('ch');if(c.dataset.o)return;c.dataset.o=1;c.classList.add('shake');
+setTimeout(()=>{c.classList.remove('shake');const r=Math.random(),[n,v,e]=r<.55?['Común',rn(10,20),'📦']:r<.85?['Rara',rn(30,50),'💎']:r<.97?['Épica',rn(80,120),'👑']:['LEGENDARIA',300,'🌟'];
+S.coins+=v;sv();c.textContent=e;c.parentNode.innerHTML+=`<div class=big>+${v} 🪙</div><p class=tc><b>${n}</b></p><button class=go onclick="home()">Seguir</button>`},1100)}
+function mode(m){M=m;combo=0;ok=0;gain=0;bot=0;i=0;const A=U.flatMap(u=>u.q).concat(EX),MC=A.filter(q=>q[0]=='m');
+if(m=='r'){Q=sh(A.filter(q=>S.miss.includes(q[1]))).slice(0,8);if(!Q.length){M='l';return toast('Aún no tienes errores 🎉')}}
+if(m=='d')Q=sh(A.filter(q=>q[0]=='o')).slice(0,5);
+if(m=='s'){Q=sh(MC);T=Date.now()+6e4;const c=Q;setTimeout(()=>{if(M=='s'&&Q===c)end()},6e4)}
+if(m=='x')Q=sh(MC).slice(0,7);if(m=='e')Q=sh(EX).slice(0,12);
+show()}
+function endM(){const m=M;M='l';let r,t,e='🎯';
+if(m=='s'){r=ok*3;t='⚡ '+ok+' aciertos en 60 s';if(ok>S.best){S.best=ok;t+=' · ¡nuevo récord!'}}
+else if(m=='x'){const w=ok>bot;r=w?60:15;e=w?'🏆':'🤖';t=(w?'¡Ganaste ':'Perdiste ')+ok+' a '+bot}
+else if(m=='e'){const p=Math.round(ok/Q.length*100);r=ok*4;e=p>=75?'🏅':p>=60?'📈':'💪';t=p+'% · '+(p>=75?'nivel B2 en este formato':p>=60?'rango de aprobado (orientativo)':'aún en B1+: repasa y repite')}else{r=ok*2;t=ok+'/'+Q.length+' correctas'}
+S.coins+=r;sv();$('app').innerHTML=`<div class=card><div class=big>${e}</div><h2 class=tc>${t}</h2><p class=tc>+${r} 🪙 · +${gain} XP</p><button class=go onclick="home()">Volver</button></div>`}
+home();
+</script></body></html>
